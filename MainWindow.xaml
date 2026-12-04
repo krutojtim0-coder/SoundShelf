@@ -1,0 +1,285 @@
+<Window x:Class="SoundShelf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SoundShelf" Icon="SoundShelf.ico" Width="1080" Height="720"
+        MinWidth="840" MinHeight="560" WindowStartupLocation="CenterScreen"
+        Background="#10141C" Foreground="#F2F4F8" FontFamily="Segoe UI" FontSize="14"
+        AllowDrop="True" PreviewDragOver="OnDragOver" Drop="OnDrop"
+        SourceInitialized="OnSourceInitialized" Loaded="OnLoaded" Closing="OnClosing">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#F2F4F8"/>
+    <SolidColorBrush x:Key="Muted" Color="#ABB5C5"/>
+    <SolidColorBrush x:Key="Line" Color="#303949"/>
+    <SolidColorBrush x:Key="Accent" Color="#BDF27D"/>
+    <Style x:Key="Button" TargetType="Button">
+      <Setter Property="Background" Value="#252D3B"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="MinHeight" Value="34"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="7" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" TargetName="Surface" Value="0.82"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" TargetName="Surface" Value="0.64"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" TargetName="Surface" Value="#ECF8DF"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" TargetName="Surface" Value="0.38"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Button}">
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="#151D10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Option" Background="Transparent" Padding="10,7">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="#364637"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="#304034"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="MinHeight" Value="34"/>
+      <Setter Property="MaxDropDownHeight" Value="240"/>
+      <Setter Property="DisplayMemberPath" Value="Name"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press" Foreground="{TemplateBinding Foreground}"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Shell" Background="#202735" BorderBrush="#384255" BorderThickness="1" CornerRadius="6">
+                      <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Data="M 0 0 L 4 4 L 8 0"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Background" Value="#2A3445"/></Trigger>
+                      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#BDF27D"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="10,0,31,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
+                     AllowsTransparency="True" Focusable="False">
+                <Border Background="#222938" BorderBrush="#48546A" BorderThickness="1"
+                        CornerRadius="6" MinWidth="{TemplateBinding ActualWidth}" MaxWidth="430">
+                  <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="TableLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border Background="#161C26" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+      <Grid Margin="24,14">
+        <StackPanel Orientation="Horizontal">
+          <Image Source="SoundShelf.ico" Width="32" Height="32" Margin="0,0,12,0"/>
+          <TextBlock Text="SoundShelf" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button Content="Добавить звуки" Click="OnImport" Style="{StaticResource Primary}" HorizontalAlignment="Right"/>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="24,22,24,17">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="18"/>
+        <ColumnDefinition Width="285"/>
+      </Grid.ColumnDefinitions>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,15">
+          <StackPanel>
+            <TextBlock Text="Библиотека" FontSize="31" FontWeight="Bold"/>
+            <TextBlock Text="Перетащите сюда аудиофайлы" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
+          </StackPanel>
+          <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="155">
+            <TextBlock Text="Поиск" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="Search" AutomationProperties.Name="Поиск" FontSize="14" Padding="8,5"
+                     Background="#202735" BorderBrush="#384255" Foreground="{StaticResource Ink}"
+                     CaretBrush="{StaticResource Accent}" TextChanged="OnSearch"/>
+          </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" CornerRadius="9" Background="#171D28" BorderBrush="{StaticResource Line}" BorderThickness="1">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="38"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+              <Grid Margin="10,0,11,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="42"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="56"/>
+                  <ColumnDefinition Width="55"/>
+                  <ColumnDefinition Width="114"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="Название" Style="{StaticResource TableLabel}"/>
+                <TextBlock Grid.Column="2" Text="Формат" Style="{StaticResource TableLabel}"/>
+                <TextBlock Grid.Column="3" Text="Время" Style="{StaticResource TableLabel}"/>
+                <TextBlock Grid.Column="4" Text="Горячая клавиша" Style="{StaticResource TableLabel}"/>
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="1" x:Name="Clips" Background="Transparent" Foreground="{StaticResource Ink}"
+                     BorderThickness="0" Padding="5" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="OnClipSelected" KeyDown="OnListKeyDown" MouseDoubleClick="OnDoubleClick"
+                     AutomationProperties.Name="Список звуков">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="6" Padding="4,3" Margin="0,1">
+                          <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" TargetName="Row" Value="#222C3A"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True"><Setter Property="Background" TargetName="Row" Value="#26372E"/></Trigger>
+                          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" TargetName="Row" Value="#BDF27D"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid Height="38" ToolTip="{Binding FullPath}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="42"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="56"/>
+                      <ColumnDefinition Width="55"/>
+                      <ColumnDefinition Width="114"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Content="▶" Background="#33443A" Foreground="{StaticResource Accent}" Style="{StaticResource Button}"
+                            Padding="0" Width="30" MinHeight="28" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Воспроизвести: {0}'}" Click="OnPlayRow"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Format}" Style="{StaticResource TableLabel}"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Duration}" Style="{StaticResource TableLabel}"/>
+                    <TextBlock Grid.Column="4" Text="{Binding HotkeyText}" Style="{StaticResource TableLabel}"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,5,0"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="1" x:Name="EmptyMessage" Visibility="Collapsed" IsHitTestVisible="False"
+                       Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+        <WrapPanel Grid.Row="2" Margin="0,11,0,0">
+          <Button x:Name="PlayButton" Content="▶  Играть" Click="OnPlay" Style="{StaticResource Primary}" Margin="0,0,6,0"/>
+          <Button Content="■  Стоп" Click="OnStop" Style="{StaticResource Button}" Margin="0,0,6,0"/>
+          <Button x:Name="HotkeyButton" Content="Клавиша" Click="OnHotkey" Style="{StaticResource Button}" Margin="0,0,6,0"/>
+          <Button x:Name="RenameButton" Content="Переименовать" Click="OnRename" Style="{StaticResource Button}" Margin="0,0,6,0"/>
+          <Button x:Name="RemoveButton" Content="Убрать" Click="OnRemove" Style="{StaticResource Button}"/>
+        </WrapPanel>
+      </Grid>
+
+      <Border Grid.Column="2" Background="#171D28" BorderBrush="{StaticResource Line}" BorderThickness="1"
+              CornerRadius="9">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="16">
+            <DockPanel Margin="0,0,0,17">
+              <Button DockPanel.Dock="Right" Content="↻" FontSize="18" Width="34" Padding="0"
+                      Click="OnRefreshDevices" Style="{StaticResource Button}" ToolTip="Обновить устройства"
+                      AutomationProperties.Name="Обновить устройства"/>
+              <TextBlock Text="Маршрутизация" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="Наушники или колонки" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="Monitor" AutomationProperties.Name="Наушники или колонки" SelectionChanged="OnRouteChanged" Margin="0,0,0,13"/>
+            <TextBlock Text="Выход для голосового чата" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="Route" AutomationProperties.Name="Выход для голосового чата" SelectionChanged="OnRouteChanged"/>
+            <CheckBox x:Name="Listen" Content="Слышать звуки у себя" Foreground="{StaticResource Ink}"
+                      Checked="OnRouteChanged" Unchecked="OnRouteChanged" Margin="0,11,0,13"/>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="0,13,0,0">
+              <StackPanel>
+                <TextBlock Text="Микрофон" Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="Microphone" AutomationProperties.Name="Микрофон" SelectionChanged="OnRouteChanged"/>
+                <CheckBox x:Name="MixMicrophone" Content="Передавать голос вместе со звуками"
+                          Foreground="{StaticResource Ink}" Checked="OnMicrophoneChanged"
+                          Unchecked="OnMicrophoneChanged" Margin="0,11,0,13"/>
+              </StackPanel>
+            </Border>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="0,13,0,0">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock x:Name="VolumeText" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/>
+                  <TextBlock Text="Громкость звуков" Style="{StaticResource FieldLabel}"/>
+                </DockPanel>
+                <Slider x:Name="Volume" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10"
+                        TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnVolumeChanged"
+                        AutomationProperties.Name="Громкость звуков"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="#161C26" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+      <DockPanel Margin="24,10">
+        <TextBlock x:Name="CountText" DockPanel.Dock="Right" Margin="12,0,0,0" Foreground="{StaticResource Muted}" FontSize="12"/>
+        <TextBlock x:Name="Status" AutomationProperties.LiveSetting="Polite" FontSize="12"
+                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>
